@@ -22,9 +22,9 @@ interface AppContextType {
   theme: 'dark' | 'light';
   savedColleges: string[];
   isAuthLoading: boolean;
-  login: (email: string, pass: string) => Promise<{ success: boolean; message?: string }>;
-  registerUser: (name: string, email: string, pass: string) => Promise<{ success: boolean; message?: string }>;
-  loginWithGoogle: (email: string, pass: string, name?: string) => Promise<{ success: boolean; message?: string }>;
+  login: (email: string, pass: string) => Promise<{ success: boolean; message?: string; user?: UserProfile }>;
+  registerUser: (name: string, email: string, pass: string) => Promise<{ success: boolean; message?: string; user?: UserProfile }>;
+  loginWithGoogle: (email: string, pass: string, name?: string) => Promise<{ success: boolean; message?: string; user?: UserProfile }>;
   logout: () => void;
   updateProfile: (profileData: Partial<UserProfile>) => Promise<boolean>;
   toggleBookmark: (collegeId: string) => Promise<boolean>;
@@ -41,7 +41,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [savedColleges, setSavedColleges] = useState<string[]>([]);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
 
-  const apiUrl = 'http://localhost:5000/api';
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
   useEffect(() => {
     // Sync states from local storage on mount
@@ -92,7 +92,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       setSavedColleges(data.user.savedColleges || []);
       localStorage.setItem('cp_token', data.token);
       localStorage.setItem('cp_user', JSON.stringify(data.user));
-      return { success: true };
+      return { success: true, user: data.user };
     } catch (err: any) {
       return { success: false, message: err.message };
     }
@@ -114,7 +114,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       setSavedColleges([]);
       localStorage.setItem('cp_token', data.token);
       localStorage.setItem('cp_user', JSON.stringify(data.user));
-      return { success: true };
+      return { success: true, user: data.user };
     } catch (err: any) {
       return { success: false, message: err.message };
     }
@@ -136,7 +136,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       setSavedColleges(data.user.savedColleges || []);
       localStorage.setItem('cp_token', data.token);
       localStorage.setItem('cp_user', JSON.stringify(data.user));
-      return { success: true };
+      return { success: true, user: data.user };
     } catch (err: any) {
       return { success: false, message: err.message };
     }

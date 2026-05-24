@@ -265,7 +265,7 @@ export const predictColleges = async (req: Request, res: Response) => {
       }
     }
 
-    incrementPredictionCount();
+    await incrementPredictionCount();
 
     return res.status(200).json({
       success: true,
@@ -281,7 +281,7 @@ export const predictColleges = async (req: Request, res: Response) => {
 
 export const getPredictionsCount = async (req: Request, res: Response) => {
   try {
-    const count = getPredictionCount();
+    const count = await getPredictionCount();
     return res.status(200).json({ success: true, count });
   } catch (error) {
     console.error('Error fetching prediction count:', error);
